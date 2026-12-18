@@ -1,0 +1,18 @@
+# syntax=docker/dockerfile:1
+FROM golang:1.16-alpine
+
+WORKDIR /myproject
+
+RUN --mount=type=bind,source=code/example-backend,target=/source \
+    cd /source \
+    && CGO_ENABLED=0 go build -o /myproject/server \
+    && go clean -cache -modcache \
+    && addgroup -S appuser \
+    && adduser -S -G appuser appuser
+
+ENV REQUEST_ORIGIN=http://localhost:5001
+
+USER appuser
+
+EXPOSE 8080
+CMD ["./server"]

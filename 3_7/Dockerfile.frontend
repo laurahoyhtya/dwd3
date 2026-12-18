@@ -1,0 +1,21 @@
+# syntax=docker/dockerfile:1
+FROM node:16-alpine
+
+WORKDIR /myapp
+
+ENV REACT_APP_BACKEND_URL=http://localhost:8080
+
+RUN --mount=type=bind,source=code/example-frontend,target=/source \
+    cp -R /source /tmp/frontend \
+    && cd /tmp/frontend \
+    && npm install --no-audit --no-fund \
+    && npm run build \
+    && npm install -g serve@14.2.4 \
+    && mv build /myapp/build \
+    && cd /myapp \
+    && rm -rf /tmp/frontend /root/.npm
+
+USER node
+
+EXPOSE 5001
+CMD ["serve", "-s", "-l", "5001", "build"]
