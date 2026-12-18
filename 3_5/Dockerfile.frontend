@@ -1,0 +1,16 @@
+FROM node:16-bullseye
+
+WORKDIR /app
+
+COPY code/example-frontend/package*.json ./
+RUN npm install
+
+COPY code/example-frontend .
+ENV REACT_APP_BACKEND_URL=http://localhost:8080
+RUN npm run build
+RUN npm install -g serve@14.2.4
+
+USER node
+
+EXPOSE 5001
+CMD ["serve", "-s", "-l", "5001", "build"]
