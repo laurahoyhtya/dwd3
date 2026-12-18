@@ -1,17 +1,21 @@
+# syntax=docker/dockerfile:1
 FROM ubuntu:24.04
 
 WORKDIR /myapp
 
 ENV REACT_APP_BACKEND_URL=http://localhost:8080
 
-RUN --mount=type=bind,source=code/example-frontend,target=/source \
+RUN --mount=type=bind,from=node:16-bullseye,source=/usr/local,target=/opt/node \
+    --mount=type=bind,source=code/example-frontend,target=/source \
     apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates nodejs npm \
+    && apt-get install -y --no-install-recommends ca-certificates libstdc++6 \
+    && install -m 755 /opt/node/bin/node /usr/local/bin/node \
+    && export PATH="/opt/node/bin:$PATH" \
     && cp -R /source /tmp/frontend \
     && cd /tmp/frontend \
-    && npm install --legacy-peer-deps --no-audit --no-fund \
-    && NODE_OPTIONS=--openssl-legacy-provider npm run build \
-    && npm install -g serve@14.2.4 \
+    && npm install --no-audit --no-fund \
+    && npm run build \
+    && npm install --global --prefix /usr/local serve@14.2.4 \
     && mv build /myapp/build \
     && cd /myapp \
     && rm -rf /tmp/frontend /root/.npm /var/lib/apt/lists/* \
