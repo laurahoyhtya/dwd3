@@ -1,0 +1,23 @@
+FROM ubuntu:24.04
+
+WORKDIR /myapp
+
+ENV REACT_APP_BACKEND_URL=http://localhost:8080
+
+RUN --mount=type=bind,source=code/example-frontend,target=/source \
+    apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates nodejs npm \
+    && cp -R /source /tmp/frontend \
+    && cd /tmp/frontend \
+    && npm install --legacy-peer-deps --no-audit --no-fund \
+    && NODE_OPTIONS=--openssl-legacy-provider npm run build \
+    && npm install -g serve@14.2.4 \
+    && mv build /myapp/build \
+    && cd /myapp \
+    && rm -rf /tmp/frontend /root/.npm /var/lib/apt/lists/* \
+    && useradd --create-home appuser
+
+USER appuser
+
+EXPOSE 5001
+CMD ["serve", "-s", "-l", "5001", "build"]

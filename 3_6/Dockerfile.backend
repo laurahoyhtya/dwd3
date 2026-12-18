@@ -1,0 +1,15 @@
+FROM golang:1.16
+
+WORKDIR /myproject
+
+RUN --mount=type=bind,source=code/example-backend,target=/source \
+    cd /source \
+    && go build -o /myproject/server \
+    && go clean -cache -modcache \
+    && useradd --create-home appuser
+
+ENV REQUEST_ORIGIN=http://localhost:5001
+USER appuser
+
+EXPOSE 8080
+CMD ["./server"]
